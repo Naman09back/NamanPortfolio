@@ -1013,3 +1013,23 @@ html:has(dialog[open]) {
     font-size: 11px;
   }
 }
+.calendar-controls {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+#activity-year {
+  font: inherit;
+  color: #e1d6ff;
+  background: #211938;
+  border: 1px solid #56456f;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  #activity-year {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

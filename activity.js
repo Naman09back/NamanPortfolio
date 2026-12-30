@@ -1,10 +1,40 @@
-﻿import snapshot from "./activity-snapshot.json";
+import snapshot from "./activity-snapshot.json";
 
 const grid = document.querySelector("#days");
 const scroller = grid.parentElement;
 const status = document.querySelector("#sync");
 const detail = document.querySelector("#day-detail");
-const key = "Naman09back:contributions:v1";
+const picker = document.querySelector("#activity-year");
+const key = "Naman09back:calendar:v2";
+const today = () =>
+  new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+const thisYear = () => Number(today().slice(0, 4));
+let calendars = {},
+  checked = false;
+function updateYears() {
+  const previous = picker.value;
+  const year = thisYear();
+  const values = [year, year - 1].filter((y) => calendars[y]);
+  picker.replaceChildren(
+    ...values.map((y) => new Option(String(y), String(y))),
+  );
+  if (values.includes(Number(previous))) picker.value = previous;
+  picker.hidden = values.length < 2;
+}
+function showYear() {
+  const year = picker.value;
+  const days = calendars[year].filter((d) => d.date <= today());
+  if (!days.length) return;
+  draw(days);
+  document.querySelector(".activity-head a").href =
+    "https://github.com/Naman09back?from=" +
+    year +
+    "-01-01&to=" +
+    year +
+    "-12-31";
+  if (!checked) status.textContent = "Saved calendar";
+}
+picker.addEventListener("change", showYear);
 const minute = 60000;
 const dayMs = 86400000;
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -20,8 +50,15 @@ const month = new Intl.DateTimeFormat("en-US", {
 let current,
   lastCheck = 0,
   pending = false;
-function validate(days) {
-  if (!Array.isArray(days) || days.length < 360 || days.length > 373)
+function validate(days, year) {
+  if (
+    !Array.isArray(days) ||
+    !days.length ||
+    days[0]?.date !== year + "-01-01" ||
+    days.length > 366 ||
+    days.at(-1)?.date > year + "-12-31" ||
+    days.at(-1)?.date < (year === thisYear() ? today() : year + "-12-31")
+  )
     return false;
   return days.every(
     ({ date, count, level }, i) =>
@@ -37,7 +74,12 @@ function validate(days) {
 function backup() {
   try {
     const data = JSON.parse(localStorage.getItem(key));
-    if (validate(data) && data.at(-1).date >= snapshot.last) return data;
+    if (
+      data &&
+      validate(data[thisYear()], thisYear()) &&
+      validate(data[thisYear() - 1], thisYear() - 1)
+    )
+      return data;
   } catch {}
   const days = [];
   for (
@@ -54,7 +96,7 @@ function backup() {
       },
     );
   }
-  return days;
+  return { [snapshot.first.slice(0, 4)]: days };
 }
 function select(cell) {
   if (!cell?.matches("button")) return;
@@ -75,7 +117,8 @@ function draw(days) {
     total.toLocaleString() +
     " contribution" +
     (total === 1 ? "" : "s") +
-    " in the last year";
+    " in " +
+    days[0].date.slice(0, 4);
   const offset = new Date(days[0].date).getUTCDay();
   const columns = Math.ceil((days.length + offset) / 7);
   grid.style.setProperty("--columns", columns);
@@ -83,7 +126,7 @@ function draw(days) {
   let selected;
   days.forEach(({ date, count, level }, i) => {
     const week = Math.floor((offset + i) / 7) + 1;
-    if (date.endsWith("-01") && week <= columns - 1) {
+    if (date.endsWith("-01") && (week <= columns - 1 || week === 1)) {
       const label = document.createElement("div");
       label.textContent = month.format(Date.parse(date));
       label.style.gridArea = "1 / " + week;
@@ -142,8 +185,9 @@ async function refresh() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
+    const year = thisYear();
     const response = await fetch(
-      "https://github-contributions-api.jogruber.de/v4/Naman09back?y=last",
+      `https://github-contributions-api.jogruber.de/v4/Naman09back?y=${year}&y=${year - 1}`,
       {
         signal: controller.signal,
         cache: "no-store",
@@ -151,28 +195,40 @@ async function refresh() {
       },
     );
     if (!response.ok) throw Error();
-    const { contributions } = await response.json();
-    if (
-      !validate(contributions) ||
-      contributions.at(-1).date < current.at(-1).date
-    )
-      throw Error();
-    draw(contributions);
+    const { contributions, total } = await response.json();
+    const next = {};
+    for (const y of [year, year - 1]) {
+      const days = contributions
+        .filter((d) => d.date.startsWith(y + "-"))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (
+        !validate(days, y) ||
+        days.reduce((sum, d) => sum + d.count, 0) !== total[y]
+      )
+        throw Error();
+      next[y] = days;
+    }
+    calendars = next;
+    checked = true;
+    updateYears();
+    showYear();
     try {
-      localStorage.setItem(key, JSON.stringify(current));
+      localStorage.setItem(key, JSON.stringify(next));
     } catch {}
     status.textContent =
       "Checked " +
       new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   } catch {
-    status.textContent =
-      "Saved through " + dateFormat.format(Date.parse(current.at(-1).date));
+    checked = false;
+    status.textContent = "Saved calendar";
   } finally {
     clearTimeout(timeout);
     pending = false;
   }
 }
-draw(backup());
+calendars = backup();
+updateYears();
+showYear();
 refresh();
 setInterval(refresh, 15 * minute);
 document.addEventListener("visibilitychange", () => {
