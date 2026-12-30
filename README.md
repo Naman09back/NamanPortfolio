@@ -27,3 +27,7 @@ The build writes static files to `dist/` with relative asset paths.
 With Google Chrome installed, run `npx playwright install webkit`. After building, use `node mobile.cjs` to test touch interactions and layouts in Chrome and WebKit.
 
 For the desktop checks, start `npm run dev -- --port 5188` and run `node test.cjs` in another terminal.
+
+## GitHub Pages
+
+Select the `main` branch and `/docs` folder in Settings → Pages. After editing the site, run `npm run build:pages` and commit the updated `docs/` directory with the source changes.
