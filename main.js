@@ -1,9 +1,10 @@
-﻿import { sprite } from "./sprites.js";
+import { sprite } from "./sprites.js";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/caveat";
 import "./style.css";
 import "./pixels.js";
+import "./activity.js";
 import {
   createIcons,
   ArrowUpRight,
@@ -63,7 +64,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") toggle(false);
 });
 function update() {
-  let section = [...document.querySelectorAll("section")]
+  let section = [...document.querySelectorAll("main > section")]
     .filter((el) => el.getBoundingClientRect().top <= innerHeight * 0.32)
     .pop();
   for (let a of links.children)

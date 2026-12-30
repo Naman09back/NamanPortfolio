@@ -31,3 +31,7 @@ For the desktop checks, start `npm run dev -- --port 5188` and run `node test.cj
 ## GitHub Pages
 
 Select the `main` branch and `/docs` folder in Settings → Pages. After editing the site, run `npm run build:pages` and commit the updated `docs/` directory with the source changes.
+
+## GitHub activity
+
+The calendar fetches the public contribution history for Naman09back from [GitHub Contributions API](https://github-contributions-api.jogruber.de/) on page load, every 15 minutes while visible, and after reconnecting. GitHub and the feed may cache activity. If a request fails, the calendar labels the last successful local copy or the bundled snapshot with its date. No token is required.
