@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.jpg
+portfolio-deploy.zip
+.env
+.env.*
+*.log
