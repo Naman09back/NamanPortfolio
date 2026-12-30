@@ -1,4 +1,4 @@
-﻿const { chromium, webkit } = require("playwright");
+const { chromium, webkit } = require("playwright");
 const assert = require("node:assert/strict");
 async function check(engine, url) {
   const browser = await engine.launch(
@@ -49,7 +49,7 @@ async function check(engine, url) {
       await tap("#arcade");
       assert(
         await p
-          .locator("dialog")
+          .locator("dialog[open]")
           .evaluate(
             (d) =>
               d.scrollHeight <= d.clientHeight + 1 &&
@@ -65,6 +65,11 @@ async function check(engine, url) {
       assert(!(await p.locator("#links.open").count()));
       for (let n = 0; n < 5; n++) {
         await tap("#tabs button:nth-child(" + (n + 1) + ")");
+        await tap(".capture");
+        await tap(".next");
+        await tap(".zoom");
+        await tap(".dismiss");
+        await tap(".try-demo");
         if (n === 2) await p.fill("form input", "a".repeat(60));
         let prev = await p.textContent("output");
         await tap("form button");

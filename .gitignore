@@ -1,6 +1,6 @@
 node_modules/
 dist/
-*.jpg
+/*.jpg
 portfolio-deploy.zip
 .env
 .env.*

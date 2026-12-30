@@ -10,8 +10,8 @@
     />
     <meta name="theme-color" content="#0b0a14" />
     <link rel="icon" href="./mark.svg" />
-    <script type="module" crossorigin src="./assets/index-BzeWIrW-.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DvYcSKOj.css">
+    <script type="module" crossorigin src="./assets/index-CD5PQUCC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BiEgTEYF.css">
   </head>
   <body>
     <header>
@@ -62,6 +62,9 @@
           <button id="arcade" aria-label="Play Bug Blaster">
             <img
               src="./computer.png"
+              width="1254"
+              height="1254"
+              style="height: auto"
               alt="Smiling computer with a tiny plant on top"
             /><span
               ><b class="mouse-label">click</b><b class="touch-label">tap</b> to
@@ -205,6 +208,18 @@
       <canvas width="360" height="340" id="game"></canvas>
       <p>Move with ← → or drag. Your ship fires automatically.</p>
       <button id="start" class="btn primary">Start game</button>
+    </dialog>
+    <dialog id="gallery" aria-label="Project screenshots">
+      <div class="gallery-bar">
+        <div class="caption" aria-live="polite"></div>
+        <button class="zoom" aria-label="Zoom in"></button
+        ><button class="dismiss" aria-label="Close screenshots"></button>
+      </div>
+      <div class="viewer" tabindex="0"><img alt="" /></div>
+      <div class="gallery-nav">
+        <button class="previous" aria-label="Previous screenshot"></button
+        ><button class="next" aria-label="Next screenshot"></button>
+      </div>
     </dialog>
   </body>
 </html>

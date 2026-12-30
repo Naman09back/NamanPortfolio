@@ -1,4 +1,4 @@
-﻿const { chromium } = require("playwright");
+const { chromium } = require("playwright");
 (async () => {
   let b = await chromium.launch({ channel: "chrome" });
   try {
@@ -38,6 +38,10 @@
     await p.screenshot({ path: "work.jpg" });
     for (let btn of await p.locator("#tabs button").all()) {
       await btn.click();
+      await p.click(".capture");
+      await p.keyboard.press("ArrowRight");
+      await p.keyboard.press("Escape");
+      await p.click(".try-demo");
       if (await p.locator("form input").count()) await p.fill("input", "Test");
       await p.click("form button");
       console.log(await p.textContent("output"));

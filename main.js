@@ -3,6 +3,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/caveat";
 import "./style.css";
+import { mountGallery } from "./gallery.js";
 import "./pixels.js";
 import "./activity.js";
 import {
@@ -160,8 +161,14 @@ function show(i) {
     el.setAttribute("aria-pressed", n === i),
   );
   $("#project").innerHTML =
-    `<div><h3>${name}</h3><p>${desc}</p>${tags(tech)}<a href="${github}/${repo}" target="_blank">View on GitHub ↗</a></div>
-<div class="demo"><div class="bar">${title}<small>DEMO</small></div><div>${sprite(i)}<output aria-live="polite"></output><form>${i === 2 ? '<input aria-label="Message" maxlength="60" required placeholder="Try a message">' : ""}<button>${action}</button></form></div></div>`;
+    `<div class="project-copy"><h3>${name}</h3><p>${desc}</p>${tags(tech)}<div class="project-actions"><button class="try-demo" aria-pressed="false">Try demo</button><a href="${github}/${repo}" target="_blank">View on GitHub ↗</a></div></div>
+<div class="preview">
+<div class="frame"><div class="chrome"><i aria-hidden="true"></i><div class="title"></div><button class="expand" aria-label="Expand screen"></button></div>
+<div class="screen"></div></div>
+<div class="switcher"></div>
+</div>
+<div class="demo" hidden><div class="bar">${title}<small>DEMO</small></div><div>${sprite(i)}<output aria-live="polite"></output><form>${i === 2 ? '<input aria-label="Message" maxlength="60" required placeholder="Try a message">' : ""}<button>${action}</button></form></div></div>`;
+  mountGallery(i, projects);
   let n = 0,
     log = i === 1 ? ["topic → orders"] : ["Naman → Welcome to the workspace!"];
   const output = $(".demo output"),
