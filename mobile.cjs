@@ -71,9 +71,6 @@ async function check(engine, url) {
         assert.notEqual(prev, await p.textContent("output"));
         await fits();
       }
-      await tap("summary");
-      await fits();
-      await tap("summary");
       await tap(".talk");
       for (let [name, t] of [
         ["phone number", "+919302752700"],

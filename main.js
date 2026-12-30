@@ -108,8 +108,8 @@ const projects = [
   [
     "Safka",
     "Safka",
-    "I built a small Kafka-inspired message broker in Rust to learn how partitions, consumer groups and append-only logs fit together. Its browser dashboard makes the broker’s state visible.",
-    "Rust Tokio NDJSON",
+    "I built a Kafka-inspired broker in Rust. It writes events to disk, restores partition offsets after a restart, and rebalances partitions when consumers join or leave. Publish events here to see round-robin routing in action.",
+    "Rust Tokio TCP NDJSON",
     "events.log",
     "Publish event",
   ],
